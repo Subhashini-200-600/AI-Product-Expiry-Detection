@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Verification | AI Expiry System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #F5EDE2;
+            color: #19383A;
+        }
+
+        .page {
+            width: 92%;
+            max-width: 900px;
+            margin: auto;
+            padding: 45px 0;
+        }
+
+        .top-section {
+            margin-bottom: 28px;
+        }
+
+        .system-title {
+            color: #07565A;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 30px;
+            color: #19383A;
+        }
+
+        .subtitle {
+            margin-top: 8px;
+            color: #718080;
+            font-size: 14px;
+        }
+
+        .verification-card {
+            background: #FFFDF9;
+            border: 1px solid #E5D9CB;
+            border-radius: 22px;
+            padding: 32px;
+            box-shadow: 0 10px 30px rgba(70, 50, 30, 0.08);
+        }
+
+        .product-type {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #DCEFED;
+            color: #07565A;
+            padding: 9px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 22px;
+        }
+
+        .info-box {
+            background: #F8F3EB;
+            border: 1px solid #E8DED1;
+            border-radius: 13px;
+            padding: 15px 17px;
+            margin-bottom: 25px;
+            color: #526969;
+            font-size: 13px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #19383A;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #DCCFC0;
+            border-radius: 10px;
+            background: #FFFDF9;
+            color: #19383A;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #07565A;
+            box-shadow: 0 0 0 3px rgba(7, 86, 90, 0.08);
+        }
+
+        .detected-label {
+            font-size: 11px;
+            color: #07565A;
+            margin-top: 6px;
+        }
+
+        .button-section {
+            margin-top: 28px;
+            padding-top: 24px;
+            border-top: 1px solid #E8DED1;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .approve-button {
+            border: none;
+            background: #07565A;
+            color: white;
+            padding: 13px 24px;
+            border-radius: 11px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .approve-button:hover {
+            background: #06484B;
+            transform: translateY(-1px);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #07565A;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 650px) {
+
+            .page {
+                width: 94%;
+                padding: 30px 0;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+
+            .verification-card {
+                padding: 23px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-section {
+                justify-content: stretch;
+            }
+
+            .approve-button {
+                width: 100%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="page">
+
+    <!-- HEADER -->
+
+    <div class="top-section">
+
+        <div class="system-title">
+            AI EXPIRY SYSTEM
+        </div>
+
+        <h1>
+            Admin Verification
+        </h1>
+
+        <p class="subtitle">
+            Verify OCR detected product details before saving
+        </p>
+
+    </div>
+
+
+    <!-- MAIN CARD -->
+
+    <div class="verification-card">
+
+
+        <!-- PRODUCT TYPE -->
+
+        {% if product_id %}
+
+            <!-- STEP 1 -->
+
+            <div class="product-type">
+                ✦ Existing Product • QR Detected
+            </div>
+
+        {% else %}
+
+            <!-- STEP 2 -->
+
+            <div class="product-type">
+                ✦ Product Details Detected • No QR
+            </div>
+
+        {% endif %}
+
+
+        <!-- INFORMATION -->
+
+        <div class="info-box">
+
+            🔍 OCR has detected the available product information.
+
+            <br><br>
+
+            Please verify all details before clicking
+            <strong>Approve & Save</strong>.
+
+        </div>
+
+
+        <!-- FORM -->
+
+        <form action="/approve_product/{{ pending_id }}"
+              method="POST">
+
+
+            <!-- EXISTING PRODUCT ID -->
+
+            {% if product_id %}
+
+                <input type="hidden"
+                       name="product_id"
+                       value="{{ product_id }}">
+
+            {% endif %}
+
+
+            <div class="form-grid">
+
+
+                <!-- PRODUCT NAME -->
+
+                <div class="form-group">
+
+                    <label>
+                        📦 Product Name
+                    </label>
+
+                    <input type="text"
+                           name="product_name"
+                           value="{{ product_name or '' }}"
+                           placeholder="Enter product name"
+                           required>
+
+                    {% if product_name %}
+
+                        <div class="detected-label">
+                            ✓ Detected by OCR
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- MANUFACTURING DATE -->
+
+                <div class="form-group">
+
+                    <label>
+                        🏭 Manufacturing Date
+                    </label>
+
+                    <input type="text"
+                           name="manufacturing_date"
+                           value="{{ mfd or '' }}"
+                           placeholder="DD-MM-YYYY"
+                           required>
+
+                    {% if mfd %}
+
+                        <div class="detected-label">
+                            ✓ Detected by OCR
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- EXPIRY DATE -->
+
+                <div class="form-group">
+
+                    <label>
+                        ⏳ Expiry Date
+                    </label>
+
+                    <input type="text"
+                           name="expiry_date"
+                           value="{{ exp or '' }}"
+                           placeholder="DD-MM-YYYY"
+                           required>
+
+                    {% if exp %}
+
+                        <div class="detected-label">
+                            ✓ Detected by OCR
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- PRICE -->
+
+                <div class="form-group">
+
+                    <label>
+                        💰 Price
+                    </label>
+
+                    <input type="number"
+                           name="price"
+                           value="{{ price or '' }}"
+                           placeholder="Enter price"
+                           step="0.01"
+                           min="0"
+                           required>
+
+                    {% if price %}
+
+                        <div class="detected-label">
+                            ✓ Detected by OCR
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- QUANTITY -->
+
+                <div class="form-group">
+
+                    <label>
+                        📦 Quantity
+                    </label>
+
+                    <input type="number"
+                           name="quantity"
+                           value="{{ quantity or '' }}"
+                           placeholder="Enter quantity"
+                           min="1"
+                           required>
+
+                    {% if quantity %}
+
+                        <div class="detected-label">
+                            ✓ Detected by OCR
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- NET WEIGHT -->
+
+                <div class="form-group">
+
+                    <label>
+                        ⚖️ Net Weight
+                    </label>
+
+                    <input type="text"
+                           name="net_weight"
+                           value="{{ net_weight or '' }}"
+                           placeholder="Example: 100 g">
+
+                    {% if net_weight %}
+
+                        <div class="detected-label">
+                            ✓ Detected by OCR
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+            </div>
+
+
+            <!-- APPROVE BUTTON -->
+
+            <div class="button-section">
+
+                <button type="submit"
+                        class="approve-button">
+
+                    ✓ Approve & Save
+
+                </button>
+
+            </div>
+
+        </form>
+
+
+        <!-- BACK -->
+
+        <a href="/ocr"
+           class="back-link">
+
+            ← Scan Another Product
+
+        </a>
+
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

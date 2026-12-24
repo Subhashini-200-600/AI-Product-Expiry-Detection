@@ -1,0 +1,761 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | AI Expiry System</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f4efe6;
+            font-family: 'DM Sans', sans-serif;
+            padding: 30px;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 1150px;
+            min-height: 650px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #fffdf9;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 25px 70px rgba(18, 63, 62, 0.13);
+        }
+
+        /* LEFT LOGIN SECTION */
+
+        .login-section {
+            padding: 35px 65px;
+            display: flex;
+            flex-direction: column;
+            background: #fffdf9;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #123f3e;
+            font-family: 'Outfit', sans-serif;
+            font-size: 23px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #176b65;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: 390px;
+            margin: auto;
+            padding: 35px 0;
+        }
+
+        .form-container h1 {
+            color: #123f3e;
+            font-family: 'Outfit', sans-serif;
+            font-size: 31px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #788583;
+            font-size: 13px;
+            margin-bottom: 32px;
+        }
+
+        .form-group {
+            margin-bottom: 21px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: #193d3d;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .input-box {
+            position: relative;
+        }
+
+        .input-box input {
+            width: 100%;
+            height: 49px;
+            padding: 0 45px 0 15px;
+            background: #f4f7f4;
+            border: 1px solid #e4ebe5;
+            border-radius: 9px;
+            outline: none;
+            color: #193d3d;
+            font-family: inherit;
+            font-size: 13px;
+            transition: 0.3s;
+        }
+
+        .input-box input:focus {
+            border-color: #176b65;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(23, 107, 101, 0.10);
+        }
+
+        .input-box input::placeholder {
+            color: #9aa5a0;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: none;
+            color: #788583;
+            cursor: pointer;
+            font-size: 17px;
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: -5px;
+            margin-bottom: 25px;
+            font-size: 12px;
+        }
+
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #52635f;
+        }
+
+        .remember input {
+            accent-color: #176b65;
+            width: 14px;
+            height: 14px;
+        }
+
+        .form-options a,
+        .signup a {
+            color: #176b65;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .form-options a:hover,
+        .signup a:hover {
+            text-decoration: underline;
+        }
+
+        .login-btn {
+            width: 100%;
+            height: 49px;
+            background: #176b65;
+            border: none;
+            border-radius: 9px;
+            color: white;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 7px 18px rgba(23, 107, 101, 0.18);
+        }
+
+        .login-btn:hover {
+            background: #123f3e;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(18, 63, 62, 0.22);
+        }
+
+        .signup {
+            text-align: center;
+            margin-top: 27px;
+            font-size: 12px;
+            color: #788583;
+        }
+
+        .flash-message {
+            padding: 11px 13px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            background: #fbe9e5;
+            color: #a13f30;
+        }
+
+        /* RIGHT VISUAL SECTION */
+
+        .visual-section {
+            position: relative;
+            overflow: hidden;
+            background: #123f3e;
+            color: white;
+            padding: 95px 55px 45px;
+            isolation: isolate;
+        }
+
+        .visual-section::before {
+            content: "";
+            position: absolute;
+            width: 370px;
+            height: 370px;
+            border-radius: 50%;
+            background: #176b65;
+            filter: blur(100px);
+            opacity: 0.45;
+            top: -130px;
+            right: -100px;
+            z-index: -1;
+        }
+
+        .visual-section::after {
+            content: "";
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: #a6c7a9;
+            filter: blur(120px);
+            opacity: 0.15;
+            bottom: -100px;
+            left: -100px;
+            z-index: -1;
+        }
+
+        .decor-square {
+            position: absolute;
+            width: 17px;
+            height: 17px;
+            background: rgba(166, 199, 169, 0.13);
+            border-radius: 4px;
+            animation: floatSquare 5s ease-in-out infinite;
+        }
+
+        .square1 {
+            top: 30px;
+            right: 70px;
+        }
+
+        .square2 {
+            top: 75px;
+            right: 25px;
+            animation-delay: 1s;
+        }
+
+        .square3 {
+            bottom: 55px;
+            left: 45px;
+            animation-delay: 2s;
+        }
+
+        .square4 {
+            bottom: 90px;
+            left: 80px;
+            animation-delay: 0.5s;
+        }
+
+        @keyframes floatSquare {
+            0%, 100% {
+                transform: translateY(0);
+                opacity: 0.35;
+            }
+            50% {
+                transform: translateY(-13px);
+                opacity: 0.9;
+            }
+        }
+
+        .visual-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .visual-content h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 27px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .visual-content p {
+            color: #c5d8d0;
+            font-size: 13px;
+            line-height: 1.8;
+            max-width: 390px;
+        }
+
+        /* DASHBOARD ILLUSTRATION */
+
+        .dashboard-preview {
+            position: absolute;
+            width: 112%;
+            height: 390px;
+            left: 12%;
+            bottom: -90px;
+            background: #fffdf9;
+            border-radius: 15px;
+            padding: 23px;
+            transform: rotate(-9deg);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25);
+            color: #123f3e;
+            transition: transform 0.5s ease;
+        }
+
+        .dashboard-preview:hover {
+            transform: rotate(-5deg) translateY(-8px);
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e9e1d5;
+            padding-bottom: 13px;
+        }
+
+        .preview-brand {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .preview-status {
+            font-size: 9px;
+            background: #e6f0eb;
+            color: #176b65;
+            padding: 6px 10px;
+            border-radius: 20px;
+        }
+
+        .preview-body {
+            display: flex;
+            gap: 15px;
+            margin-top: 18px;
+        }
+
+        .preview-sidebar {
+            width: 25%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .side-line {
+            height: 11px;
+            background: #e6eee8;
+            border-radius: 5px;
+        }
+
+        .side-line.active {
+            background: #176b65;
+        }
+
+        .preview-main {
+            flex: 1;
+        }
+
+        .preview-title {
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .stat-card {
+            background: #f4f7f4;
+            border: 1px solid #e9e1d5;
+            border-radius: 8px;
+            padding: 11px;
+        }
+
+        .stat-card small {
+            display: block;
+            color: #788583;
+            font-size: 8px;
+            margin-bottom: 7px;
+        }
+
+        .stat-card strong {
+            font-size: 15px;
+            color: #123f3e;
+        }
+
+        .chart-box {
+            background: #f8f8f3;
+            border: 1px solid #e9e1d5;
+            border-radius: 9px;
+            margin-top: 17px;
+            padding: 13px;
+        }
+
+        .chart-box h4 {
+            font-size: 10px;
+            margin-bottom: 12px;
+        }
+
+        .chart {
+            height: 95px;
+            display: flex;
+            align-items: end;
+            justify-content: space-around;
+            gap: 10px;
+            border-bottom: 1px solid #d9e3dc;
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 23px,
+                #e9e1d5 24px
+            );
+        }
+
+        .bar {
+            width: 18px;
+            background: #176b65;
+            border-radius: 5px 5px 0 0;
+            animation: growBar 1.5s ease forwards;
+            transform-origin: bottom;
+        }
+
+        @keyframes growBar {
+            from {
+                transform: scaleY(0.1);
+            }
+            to {
+                transform: scaleY(1);
+            }
+        }
+
+        .bar:nth-child(1) { height: 40%; }
+        .bar:nth-child(2) { height: 65%; }
+        .bar:nth-child(3) { height: 48%; }
+        .bar:nth-child(4) { height: 85%; }
+        .bar:nth-child(5) { height: 70%; }
+        .bar:nth-child(6) { height: 95%; }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 850px) {
+            body {
+                padding: 18px;
+            }
+
+            .login-wrapper {
+                grid-template-columns: 1fr;
+                max-width: 520px;
+            }
+
+            .login-section {
+                padding: 30px;
+                min-height: 570px;
+            }
+
+            .visual-section {
+                min-height: 530px;
+                padding: 55px 35px;
+            }
+
+            .dashboard-preview {
+                width: 105%;
+                left: 8%;
+                bottom: -70px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .login-section {
+                padding: 25px 20px;
+            }
+
+            .form-container h1 {
+                font-size: 27px;
+            }
+
+            .visual-section {
+                min-height: 480px;
+                padding: 45px 25px;
+            }
+
+            .visual-content h2 {
+                font-size: 23px;
+            }
+
+            .dashboard-preview {
+                width: 120%;
+                left: 5%;
+                transform: rotate(-7deg) scale(0.9);
+                transform-origin: top left;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-wrapper">
+
+        <!-- LEFT SIDE: LOGIN FORM -->
+
+        <section class="login-section">
+
+            <div class="logo">
+                <div class="logo-icon">✦</div>
+                <span>EXPIRY AI</span>
+            </div>
+
+            <div class="form-container">
+
+                <h1>Welcome Back!</h1>
+
+                <p class="subtitle">
+                    Please enter your login details below.
+                </p>
+
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="flash-message">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form action="{{ url_for('login') }}" method="POST">
+
+                    <div class="form-group">
+    <label for="email">Email Address</label>
+
+    <div class="input-box">
+        <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Enter your email"
+            required
+            autocomplete="email"
+        >
+    </div>
+</div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+
+                        <div class="input-box">
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                required
+                                autocomplete="current-password"
+                            >
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                id="togglePassword"
+                                aria-label="Show password"
+                            >
+                                ◉
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-options">
+
+                        <label class="remember">
+                            <input type="checkbox" name="remember">
+                            Remember me
+                        </label>
+
+                        <a href="#" onclick="return false;">
+                            Forgot password?
+                        </a>
+
+                    </div>
+
+                    <button type="submit" class="login-btn">
+                        Sign in to Dashboard →
+                    </button>
+
+                </form>
+
+                <p class="signup">
+                    Don't have an account?
+                    <a href="{{ url_for('register') }}">Sign Up</a>
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- RIGHT SIDE: INVENTORY VISUAL -->
+
+        <section class="visual-section">
+
+            <div class="decor-square square1"></div>
+            <div class="decor-square square2"></div>
+            <div class="decor-square square3"></div>
+            <div class="decor-square square4"></div>
+
+            <div class="visual-content">
+
+                <h2>Intelligent Inventory Management</h2>
+
+                <p>
+                    Monitor product expiry, identify products using QR
+                    codes, and make smarter inventory decisions with
+                    AI-powered insights.
+                </p>
+
+            </div>
+
+
+            <!-- DASHBOARD PREVIEW -->
+
+            <div class="dashboard-preview">
+
+                <div class="preview-header">
+
+                    <div class="preview-brand">
+                        EXPIRY AI
+                    </div>
+
+                    <div class="preview-status">
+                        AI INVENTORY DASHBOARD
+                    </div>
+
+                </div>
+
+
+                <div class="preview-body">
+
+                    <div class="preview-sidebar">
+
+                        <div class="side-line active"></div>
+                        <div class="side-line"></div>
+                        <div class="side-line"></div>
+                        <div class="side-line"></div>
+                        <div class="side-line"></div>
+
+                    </div>
+
+
+                    <div class="preview-main">
+
+                        <div class="preview-title">
+                            Inventory Overview
+                        </div>
+
+                        <div class="stats">
+
+                            <div class="stat-card">
+                                <small>Total Products</small>
+                                <strong>128</strong>
+                            </div>
+
+                            <div class="stat-card">
+                                <small>Expiring Soon</small>
+                                <strong>08</strong>
+                            </div>
+
+                            <div class="stat-card">
+                                <small>Safe Stock</small>
+                                <strong>95</strong>
+                            </div>
+
+                        </div>
+
+
+                        <div class="chart-box">
+
+                            <h4>AI Inventory Analytics</h4>
+
+                            <div class="chart">
+                                <div class="bar"></div>
+                                <div class="bar"></div>
+                                <div class="bar"></div>
+                                <div class="bar"></div>
+                                <div class="bar"></div>
+                                <div class="bar"></div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <script>
+
+        // Show / Hide Password
+
+        const passwordInput = document.getElementById("password");
+        const togglePassword = document.getElementById("togglePassword");
+
+        togglePassword.addEventListener("click", function () {
+
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                togglePassword.textContent = "◎";
+                togglePassword.setAttribute("aria-label", "Hide password");
+            } else {
+                passwordInput.type = "password";
+                togglePassword.textContent = "◉";
+                togglePassword.setAttribute("aria-label", "Show password");
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

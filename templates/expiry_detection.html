@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Expiry Detection | AI Inventory</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: #f5ede1;
+            color: #263238;
+        }
+
+        /* ================= SIDEBAR ================= */
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            height: 100vh;
+            background: #086367;
+            padding: 28px 18px;
+            color: white;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            padding: 0 14px 30px;
+            letter-spacing: 0.3px;
+        }
+
+        .logo span {
+            display: block;
+            font-size: 12px;
+            font-weight: 400;
+            margin-top: 5px;
+            opacity: 0.75;
+        }
+
+        .nav {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .nav-item {
+            text-decoration: none;
+            color: #eaf6f5;
+            padding: 13px 14px;
+            border-radius: 9px;
+            font-size: 14px;
+            display: block;
+            transition: 0.2s;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .nav-item.active {
+            background: #f7f0e6;
+            color: #086367;
+            font-weight: 600;
+        }
+
+        /* ================= MAIN ================= */
+
+        .main {
+            margin-left: 260px;
+            padding: 30px 34px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .page-title h1 {
+            font-size: 28px;
+            color: #173f41;
+            margin-bottom: 6px;
+        }
+
+        .page-title p {
+            font-size: 14px;
+            color: #718083;
+        }
+
+        .date-box {
+            background: #fffaf4;
+            border: 1px solid #eadfd0;
+            padding: 10px 16px;
+            border-radius: 9px;
+            color: #5c6c6d;
+            font-size: 13px;
+        }
+
+        /* ================= KPI CARDS ================= */
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: #fffaf4;
+            border: 1px solid #eadfd0;
+            border-radius: 13px;
+            padding: 21px;
+            box-shadow: 0 5px 18px rgba(60, 48, 35, 0.05);
+        }
+
+        .kpi-label {
+            color: #788486;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .kpi-value {
+            color: #173f41;
+            font-size: 29px;
+            font-weight: 700;
+        }
+
+        .kpi-description {
+            color: #8b9697;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        /* ================= STATUS OVERVIEW ================= */
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            margin-bottom: 22px;
+        }
+
+        .panel {
+            background: #fffaf4;
+            border: 1px solid #eadfd0;
+            border-radius: 13px;
+            padding: 23px;
+            box-shadow: 0 5px 18px rgba(60, 48, 35, 0.05);
+        }
+
+        .panel-title {
+            font-size: 18px;
+            color: #173f41;
+            margin-bottom: 6px;
+        }
+
+        .panel-subtitle {
+            color: #7d898a;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 13px 0;
+            border-bottom: 1px solid #eee4d8;
+        }
+
+        .status-row:last-child {
+            border-bottom: none;
+        }
+
+        .status-name {
+            color: #4d5c5e;
+            font-size: 14px;
+        }
+
+        .status-count {
+            font-size: 17px;
+            font-weight: 700;
+            color: #173f41;
+        }
+
+        /* ================= NEAREST EXPIRY ================= */
+
+        .nearest-box {
+            background: #f8f1e7;
+            border: 1px solid #e7dccd;
+            border-radius: 10px;
+            padding: 17px;
+        }
+
+        .nearest-label {
+            color: #7b8788;
+            font-size: 12px;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            margin-bottom: 7px;
+        }
+
+        .nearest-product {
+            font-size: 19px;
+            color: #173f41;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .nearest-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .detail-item {
+            font-size: 12px;
+            color: #7d898a;
+        }
+
+        .detail-item strong {
+            display: block;
+            font-size: 13px;
+            color: #465456;
+            margin-top: 3px;
+        }
+
+        /* ================= TABLE PANEL ================= */
+
+        .table-panel {
+            background: #fffaf4;
+            border: 1px solid #eadfd0;
+            border-radius: 13px;
+            padding: 23px;
+            box-shadow: 0 5px 18px rgba(60, 48, 35, 0.05);
+            margin-bottom: 22px;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .table-header h2 {
+            font-size: 18px;
+            color: #173f41;
+        }
+
+        .table-header p {
+            color: #7d898a;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        th {
+            background: #f4ecdf;
+            color: #536365;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            padding: 13px 12px;
+            text-align: left;
+            font-weight: 700;
+        }
+
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #eee4d8;
+            color: #4b5a5c;
+            font-size: 14px;
+        }
+
+        tbody tr:hover td {
+            background: #fcf7f0;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* ================= BADGES ================= */
+
+        .badge {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge-expired {
+            background: #f8dddd;
+            color: #a33b3b;
+        }
+
+        .badge-expiring {
+            background: #f7ebc9;
+            color: #876b19;
+        }
+
+        .badge-safe {
+            background: #dcefe8;
+            color: #28745f;
+        }
+
+        /* ================= DAYS ================= */
+
+        .days-expired {
+            color: #a33b3b;
+            font-weight: 700;
+        }
+
+        .days-warning {
+            color: #876b19;
+            font-weight: 700;
+        }
+
+        .days-safe {
+            color: #28745f;
+            font-weight: 700;
+        }
+
+        /* ================= EMPTY ================= */
+
+        .empty {
+            text-align: center;
+            padding: 30px !important;
+            color: #899394;
+            font-size: 14px;
+        }
+
+        /* ================= FOOTER ================= */
+
+        .footer {
+            text-align: center;
+            color: #8a9595;
+            font-size: 12px;
+            padding: 12px;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media (max-width: 1100px) {
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .overview-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 800px) {
+
+            .sidebar {
+                width: 210px;
+            }
+
+            .main {
+                margin-left: 210px;
+                padding: 22px;
+            }
+
+            .nearest-details {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            AI Inventory
+            <span>Product Expiry Management</span>
+        </div>
+
+        <nav class="nav">
+
+            <a href="/dashboard" class="nav-item">
+                ⌂ Dashboard
+            </a>
+
+            <a href="/scan" class="nav-item">
+                ⌕ Scan Product
+            </a>
+
+            <a href="/products" class="nav-item">
+                ▣ Products
+            </a>
+
+            <a href="/ocr" class="nav-item">
+                ▤ OCR Detection
+            </a>
+
+            <a href="/expiry-detection" class="nav-item active">
+                ◷ Expiry Detection
+            </a>
+
+            <a href="/ai-analysis" class="nav-item">
+                ✦ AI Analysis
+            </a>
+
+            <a href="/reports" class="nav-item">
+                ▥ Reports
+            </a>
+
+            <a href="/alerts" class="nav-item">
+                ! Alerts
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- ================= MAIN ================= -->
+
+    <main class="main">
+
+        <!-- TOP BAR -->
+
+        <div class="topbar">
+
+            <div class="page-title">
+
+                <h1>Expiry Detection</h1>
+
+                <p>
+                    Monitor product expiry status and remaining shelf life
+                </p>
+
+            </div>
+
+            <div class="date-box">
+                {{ current_date }}
+            </div>
+
+        </div>
+
+
+        <!-- ================= KPI CARDS ================= -->
+
+        <div class="kpi-grid">
+
+            <div class="kpi-card">
+
+                <div class="kpi-label">
+                    Total Products
+                </div>
+
+                <div class="kpi-value">
+                    {{ total_products }}
+                </div>
+
+                <div class="kpi-description">
+                    Products monitored
+                </div>
+
+            </div>
+
+
+            <div class="kpi-card">
+
+                <div class="kpi-label">
+                    Expired
+                </div>
+
+                <div class="kpi-value">
+                    {{ expired_products|length }}
+                </div>
+
+                <div class="kpi-description">
+                    Products past expiry date
+                </div>
+
+            </div>
+
+
+            <div class="kpi-card">
+
+                <div class="kpi-label">
+                    Expiring Soon
+                </div>
+
+                <div class="kpi-value">
+                    {{ expiring_products|length }}
+                </div>
+
+                <div class="kpi-description">
+                    Within next 30 days
+                </div>
+
+            </div>
+
+
+            <div class="kpi-card">
+
+                <div class="kpi-label">
+                    Safe
+                </div>
+
+                <div class="kpi-value">
+                    {{ safe_products|length }}
+                </div>
+
+                <div class="kpi-description">
+                    More than 30 days remaining
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================= OVERVIEW ================= -->
+
+        <div class="overview-grid">
+
+            <!-- STATUS OVERVIEW -->
+
+            <div class="panel">
+
+                <h2 class="panel-title">
+                    Expiry Status Overview
+                </h2>
+
+                <p class="panel-subtitle">
+                    Current distribution of product expiry status
+                </p>
+
+
+                <div class="status-row">
+
+                    <span class="status-name">
+                        Safe Products
+                    </span>
+
+                    <span class="status-count">
+                        {{ safe_products|length }}
+                    </span>
+
+                </div>
+
+
+                <div class="status-row">
+
+                    <span class="status-name">
+                        Expiring Within 30 Days
+                    </span>
+
+                    <span class="status-count">
+                        {{ expiring_products|length }}
+                    </span>
+
+                </div>
+
+
+                <div class="status-row">
+
+                    <span class="status-name">
+                        Expired Products
+                    </span>
+
+                    <span class="status-count">
+                        {{ expired_products|length }}
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- NEAREST EXPIRY -->
+
+            <div class="panel">
+
+                <h2 class="panel-title">
+                    Nearest Expiry
+                </h2>
+
+                <p class="panel-subtitle">
+                    Product requiring the earliest attention
+                </p>
+
+
+                {% if nearest_product %}
+
+                <div class="nearest-box">
+
+                    <div class="nearest-label">
+                        Product
+                    </div>
+
+                    <div class="nearest-product">
+                        {{ nearest_product.product_name }}
+                    </div>
+
+
+                    <div class="nearest-details">
+
+                        <div class="detail-item">
+                            Product ID
+                            <strong>
+                                {{ nearest_product.id }}
+                            </strong>
+                        </div>
+
+
+                        <div class="detail-item">
+                            Expiry Date
+                            <strong>
+                                {{ nearest_product.expiry_date }}
+                            </strong>
+                        </div>
+
+
+                        <div class="detail-item">
+                            Days
+                            <strong>
+                                {% if nearest_product.status == "Expired" %}
+                                    {{ nearest_product.days_left }} days overdue
+                                {% else %}
+                                    {{ nearest_product.days_left }} days left
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% else %}
+
+                <div class="nearest-box">
+
+                    <div class="nearest-product">
+                        No expiry information available
+                    </div>
+
+                    <div class="detail-item">
+                        No products are currently available for monitoring.
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- ================= EXPIRING SOON ================= -->
+
+        <section class="table-panel">
+
+            <div class="table-header">
+
+                <div>
+
+                    <h2>
+                        Expiring Soon
+                    </h2>
+
+                    <p>
+                        Products that will expire within the next 30 days
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>MFD</th>
+                            <th>EXP</th>
+                            <th>Supplier</th>
+                            <th>Net Weight</th>
+                            <th>Days Left</th>
+                            <th>Status</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% if expiring_products %}
+
+                            {% for product in expiring_products %}
+
+                            <tr>
+
+                                <td>
+                                    {{ product.id }}
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        {{ product.product_name }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ product.quantity }}
+                                </td>
+
+                                <td>
+                                    {{ product.manufacturing_date }}
+                                </td>
+
+                                <td>
+                                    {{ product.expiry_date }}
+                                </td>
+
+                                <td>
+                                    {{ product.supplier }}
+                                </td>
+
+                                <td>
+                                    {{ product.net_weight }}
+                                </td>
+
+                                <td class="days-warning">
+                                    {{ product.days_left }} days
+                                </td>
+
+                                <td>
+                                    <span class="badge badge-expiring">
+                                        Expiring Soon
+                                    </span>
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <tr>
+
+                                <td colspan="9" class="empty">
+                                    No products are expiring within 30 days.
+                                </td>
+
+                            </tr>
+
+                        {% endif %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= EXPIRED PRODUCTS ================= -->
+
+        <section class="table-panel">
+
+            <div class="table-header">
+
+                <div>
+
+                    <h2>
+                        Expired Products
+                    </h2>
+
+                    <p>
+                        Products whose expiry date has already passed
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>MFD</th>
+                            <th>EXP</th>
+                            <th>Supplier</th>
+                            <th>Net Weight</th>
+                            <th>Overdue</th>
+                            <th>Status</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% if expired_products %}
+
+                            {% for product in expired_products %}
+
+                            <tr>
+
+                                <td>
+                                    {{ product.id }}
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        {{ product.product_name }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ product.quantity }}
+                                </td>
+
+                                <td>
+                                    {{ product.manufacturing_date }}
+                                </td>
+
+                                <td>
+                                    {{ product.expiry_date }}
+                                </td>
+
+                                <td>
+                                    {{ product.supplier }}
+                                </td>
+
+                                <td>
+                                    {{ product.net_weight }}
+                                </td>
+
+                                <td class="days-expired">
+                                    {{ product.days_left }} days
+                                </td>
+
+                                <td>
+                                    <span class="badge badge-expired">
+                                        Expired
+                                    </span>
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <tr>
+
+                                <td colspan="9" class="empty">
+                                    No expired products found.
+                                </td>
+
+                            </tr>
+
+                        {% endif %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= SAFE PRODUCTS ================= -->
+
+        <section class="table-panel">
+
+            <div class="table-header">
+
+                <div>
+
+                    <h2>
+                        Safe Products
+                    </h2>
+
+                    <p>
+                        Products with more than 30 days remaining shelf life
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>MFD</th>
+                            <th>EXP</th>
+                            <th>Supplier</th>
+                            <th>Net Weight</th>
+                            <th>Days Left</th>
+                            <th>Status</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% if safe_products %}
+
+                            {% for product in safe_products %}
+
+                            <tr>
+
+                                <td>
+                                    {{ product.id }}
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        {{ product.product_name }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ product.quantity }}
+                                </td>
+
+                                <td>
+                                    {{ product.manufacturing_date }}
+                                </td>
+
+                                <td>
+                                    {{ product.expiry_date }}
+                                </td>
+
+                                <td>
+                                    {{ product.supplier }}
+                                </td>
+
+                                <td>
+                                    {{ product.net_weight }}
+                                </td>
+
+                                <td class="days-safe">
+                                    {{ product.days_left }} days
+                                </td>
+
+                                <td>
+                                    <span class="badge badge-safe">
+                                        Safe
+                                    </span>
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <tr>
+
+                                <td colspan="9" class="empty">
+                                    No safe products available.
+                                </td>
+
+                            </tr>
+
+                        {% endif %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= FOOTER ================= -->
+
+        <div class="footer">
+
+            AI-Powered QR Code Based Product Expiry Date Detection System
+
+        </div>
+
+    </main>
+
+</body>
+</html>

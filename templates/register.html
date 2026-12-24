@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register | AI Expiry System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f5eee3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            color: #123b40;
+        }
+
+        /* Main Container */
+        .register-container {
+            width: 950px;
+            max-width: 100%;
+            min-height: 590px;
+            background: #fffdfa;
+            border-radius: 24px;
+            overflow: hidden;
+            display: flex;
+            box-shadow: 0 15px 40px rgba(18, 59, 64, 0.12);
+            border: 1px solid #e7dccb;
+        }
+
+        /* =========================================
+           LEFT SIDE
+        ========================================= */
+
+        .welcome-section {
+            width: 43%;
+            background: #075f63;
+            color: white;
+            padding: 55px 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Decorative circles */
+        .welcome-section::before {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.045);
+            top: -100px;
+            right: -100px;
+        }
+
+        .welcome-section::after {
+            content: "";
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.04);
+            bottom: -160px;
+            left: -120px;
+        }
+
+        /* Logo */
+        .logo {
+            width: 62px;
+            height: 62px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 28px;
+            margin-bottom: 28px;
+
+            position: relative;
+            z-index: 1;
+        }
+
+        .system-title {
+            font-size: 31px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+
+            position: relative;
+            z-index: 1;
+        }
+
+        .system-subtitle {
+            font-size: 13px;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.72);
+            margin-top: 5px;
+            margin-bottom: 25px;
+
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-heading {
+            font-size: 21px;
+            font-weight: 600;
+            margin-bottom: 12px;
+
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-description {
+            font-size: 14px;
+            line-height: 1.7;
+            color: rgba(255, 255, 255, 0.78);
+
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Features */
+        .features {
+            margin-top: 32px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 17px;
+
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .feature-icon {
+            width: 32px;
+            height: 32px;
+
+            border-radius: 50%;
+
+            background: rgba(255, 255, 255, 0.12);
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+
+        /* =========================================
+           RIGHT SIDE
+        ========================================= */
+
+        .form-section {
+            width: 57%;
+            padding: 55px 60px;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+
+            background: #fffdfa;
+        }
+
+        .form-header {
+            margin-bottom: 30px;
+        }
+
+        .form-header h2 {
+            font-size: 29px;
+            font-weight: 700;
+            color: #123b40;
+            margin-bottom: 7px;
+        }
+
+        .form-header p {
+            font-size: 14px;
+            color: #718587;
+        }
+
+
+        /* Input Groups */
+
+        .input-group {
+            margin-bottom: 19px;
+        }
+
+        .input-group label {
+            display: block;
+
+            font-size: 13px;
+            font-weight: 600;
+
+            color: #31575a;
+
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+
+            left: 15px;
+            top: 50%;
+
+            transform: translateY(-50%);
+
+            font-size: 15px;
+
+            color: #6f9697;
+
+            z-index: 1;
+        }
+
+        .input-wrapper input,
+        .input-wrapper select {
+            width: 100%;
+            height: 49px;
+
+            border: 1px solid #e1d7c8;
+            border-radius: 10px;
+
+            background: #fffdfa;
+
+            padding: 0 15px 0 43px;
+
+            outline: none;
+
+            font-size: 14px;
+
+            color: #264e52;
+
+            transition: 0.25s ease;
+        }
+
+        .input-wrapper input::placeholder {
+            color: #a2a9a8;
+        }
+
+        .input-wrapper input:focus,
+        .input-wrapper select:focus {
+            border-color: #23777a;
+
+            box-shadow:
+                0 0 0 3px rgba(35, 119, 122, 0.10);
+
+            background: #ffffff;
+        }
+
+
+        /* Register Button */
+
+        .register-btn {
+            width: 100%;
+            height: 50px;
+
+            border: none;
+            border-radius: 10px;
+
+            background: #075f63;
+
+            color: white;
+
+            font-size: 15px;
+            font-weight: 600;
+
+            cursor: pointer;
+
+            margin-top: 7px;
+
+            transition: all 0.25s ease;
+
+            box-shadow:
+                0 7px 16px rgba(7, 95, 99, 0.18);
+        }
+
+        .register-btn:hover {
+            background: #064f53;
+
+            transform: translateY(-1px);
+
+            box-shadow:
+                0 10px 20px rgba(7, 95, 99, 0.23);
+        }
+
+        .register-btn:active {
+            transform: translateY(0);
+        }
+
+
+        /* Login */
+
+        .login-text {
+            text-align: center;
+
+            margin-top: 23px;
+
+            font-size: 14px;
+
+            color: #718587;
+        }
+
+        .login-text a {
+            color: #075f63;
+
+            text-decoration: none;
+
+            font-weight: 600;
+
+            margin-left: 4px;
+        }
+
+        .login-text a:hover {
+            text-decoration: underline;
+        }
+
+
+        /* Terms */
+
+        .terms {
+            text-align: center;
+
+            margin-top: 14px;
+
+            font-size: 11px;
+
+            line-height: 1.5;
+
+            color: #9a9d9b;
+        }
+
+
+        /* =========================================
+           RESPONSIVE
+        ========================================= */
+
+        @media (max-width: 750px) {
+
+            body {
+                padding: 15px;
+            }
+
+            .register-container {
+                flex-direction: column;
+            }
+
+            .welcome-section {
+                width: 100%;
+                padding: 35px 30px;
+                min-height: 300px;
+            }
+
+            .form-section {
+                width: 100%;
+                padding: 40px 30px;
+            }
+
+            .features {
+                display: none;
+            }
+        }
+
+
+        @media (max-width: 450px) {
+
+            .welcome-section {
+                padding: 30px 25px;
+            }
+
+            .form-section {
+                padding: 35px 22px;
+            }
+
+            .system-title {
+                font-size: 27px;
+            }
+
+            .form-header h2 {
+                font-size: 25px;
+            }
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+    <div class="register-container">
+
+        <!-- =====================================
+             LEFT WELCOME PANEL
+        ====================================== -->
+
+        <div class="welcome-section">
+
+            <div class="logo">
+                ▦
+            </div>
+
+            <div class="system-title">
+                AI EXPIRY
+            </div>
+
+            <div class="system-subtitle">
+                SYSTEM
+            </div>
+
+            <div class="welcome-heading">
+                Smart Product Management
+            </div>
+
+            <div class="welcome-description">
+                Create your account and manage products,
+                expiry dates, inventory and product information
+                with intelligent AI-powered features.
+            </div>
+
+
+            <div class="features">
+
+                <div class="feature">
+                    <div class="feature-icon">✓</div>
+                    <span>Smart Inventory Management</span>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">▦</div>
+                    <span>QR Code Product Scanning</span>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">⌛</div>
+                    <span>Expiry Date Monitoring</span>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">🤖</div>
+                    <span>AI Product Analysis</span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================
+             REGISTRATION FORM
+        ====================================== -->
+
+        <div class="form-section">
+
+            <div class="form-header">
+
+                <h2>
+                    Create Account
+                </h2>
+
+                <p>
+                    Register to access the AI Expiry System.
+                </p>
+
+            </div>
+
+
+            <form action="/register" method="POST">
+
+
+                <!-- Username -->
+
+                <div class="input-group">
+
+                    <label for="username">
+                        Username
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon">
+                            👤
+                        </span>
+
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            placeholder="Enter your username"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- Email -->
+
+                <div class="input-group">
+
+                    <label for="email">
+                        Email Address
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon">
+                            ✉
+                        </span>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter your email address"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- Password -->
+
+                <div class="input-group">
+
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon">
+                            🔒
+                        </span>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Create a password"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- Role -->
+
+                <div class="input-group">
+
+                    <label for="role">
+                        Account Role
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon">
+                            ◉
+                        </span>
+
+                        <select
+                            id="role"
+                            name="role"
+                        >
+
+                            <option value="staff">
+                                Staff
+                            </option>
+
+                            <option value="admin">
+                                Admin
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Button -->
+
+                <button
+                    type="submit"
+                    class="register-btn"
+                >
+                    Create Account
+                </button>
+
+            </form>
+
+
+            <!-- Login -->
+
+            <div class="login-text">
+
+                Already have an account?
+
+                <a href="/login">
+                    Login here
+                </a>
+
+            </div>
+
+
+            <!-- Terms -->
+
+            <div class="terms">
+
+                By creating an account, you agree to use the
+                AI Expiry System responsibly.
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

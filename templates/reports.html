@@ -1,0 +1,951 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports | AI Inventory System</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        body {
+            background: #EAE9E3;
+            color: #303C36;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 245px;
+            height: 100vh;
+            background: #4D6057;
+            padding: 27px 17px;
+            color: white;
+            z-index: 10;
+        }
+
+        .brand {
+            padding: 0 12px 27px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+            margin-bottom: 27px;
+        }
+
+        .brand h2 {
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: -0.4px;
+        }
+
+        .brand p {
+            font-size: 11px;
+            color: rgba(255,255,255,0.68);
+            margin-top: 6px;
+        }
+
+        .menu-title {
+            font-size: 10px;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            padding: 0 12px 12px;
+            color: rgba(255,255,255,0.55);
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 12px 13px;
+            margin-bottom: 5px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: rgba(255,255,255,0.82);
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.10);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: #EAE9E3;
+            color: #4D6057;
+            font-weight: 650;
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            margin-left: 245px;
+            padding: 32px 36px;
+            max-width: 1700px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 27px;
+            font-weight: 600;
+            color: #303C36;
+        }
+
+        .header p {
+            margin-top: 6px;
+            color: #89918A;
+            font-size: 13px;
+        }
+
+        .date-box {
+            background: #FFFFFF;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #65746B;
+            border: 1px solid #E6E7E1;
+        }
+
+        /* SUMMARY CARDS */
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .card {
+            background: #FFFFFF;
+            padding: 19px;
+            border-radius: 17px;
+            border: 1px solid #E6E7E1;
+            box-shadow: 0 4px 15px rgba(48,60,54,.05);
+            min-width: 0;
+            transition: .25s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(48,60,54,.09);
+        }
+
+        .card-title {
+            font-size: 10px;
+            font-weight: 600;
+            color: #89918A;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .card-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 25px;
+            font-weight: 700;
+            margin-top: 9px;
+            overflow-wrap: anywhere;
+        }
+
+        .teal {
+            color: #4D6057;
+        }
+
+        .green {
+            color: #587B65;
+        }
+
+        .yellow {
+            color: #B18B55;
+        }
+
+        .red {
+            color: #B96F68;
+        }
+
+        /* GENERAL PANELS */
+
+        .panel {
+            background: #FFFFFF;
+            padding: 23px;
+            border-radius: 18px;
+            border: 1px solid #E6E7E1;
+            box-shadow: 0 4px 15px rgba(48,60,54,.05);
+            margin-bottom: 22px;
+        }
+
+        .panel h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: #303C36;
+            margin-bottom: 18px;
+        }
+
+        /* SALES DYNAMICS */
+
+        .sales-dynamics-panel {
+            background: #FFFFFF;
+            padding: 25px 27px;
+            border-radius: 18px;
+            border: 1px solid #E6E7E1;
+            box-shadow: 0 5px 18px rgba(48,60,54,0.07);
+            margin-bottom: 22px;
+        }
+
+        .sales-dynamics-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .sales-dynamics-header h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 19px;
+            font-weight: 600;
+            color: #303C36;
+            margin: 0;
+        }
+
+        .sales-dynamics-header p {
+            font-size: 12px;
+            color: #89918A;
+            margin-top: 5px;
+        }
+
+        .sales-period {
+            background: #F1F1EC;
+            color: #4D6057;
+            border: 1px solid #E3E5DE;
+            border-radius: 20px;
+            padding: 9px 14px;
+            font-size: 12px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .sales-dynamics-chart {
+            position: relative;
+            width: 100%;
+            height: 300px;
+        }
+
+        .sales-legend {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 16px;
+            font-size: 11px;
+            color: #78837C;
+            flex-wrap: wrap;
+        }
+
+        .sales-legend-line {
+            width: 25px;
+            height: 3px;
+            background: #708A7C;
+            border-radius: 5px;
+        }
+
+        .sales-legend-trend {
+            width: 25px;
+            height: 2px;
+            background: #B8C7BB;
+            border-radius: 5px;
+            margin-left: 15px;
+        }
+
+        .sales-error {
+            display: none;
+            text-align: center;
+            color: #89918A;
+            font-size: 12px;
+            padding: 15px;
+        }
+
+        /* TABLE */
+
+        .table-wrapper {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        th {
+            background: #EDF0EB;
+            padding: 13px 12px;
+            text-align: left;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            color: #52635A;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #EAECE7;
+            font-size: 12px;
+            color: #65746B;
+        }
+
+        td strong {
+            color: #303C36;
+            font-weight: 600;
+        }
+
+        tbody tr:hover {
+            background: #F5F6F1;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1200px) {
+
+            .summary {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .main {
+                padding: 28px 24px;
+            }
+        }
+
+        @media (max-width: 750px) {
+
+            .sidebar {
+                width: 205px;
+                padding: 22px 12px;
+            }
+
+            .main {
+                margin-left: 205px;
+                padding: 24px 19px;
+            }
+
+            .summary {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 560px) {
+
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 17px;
+            }
+
+            .brand {
+                padding-bottom: 15px;
+                margin-bottom: 15px;
+            }
+
+            .menu-title {
+                display: none;
+            }
+
+            .sidebar nav {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 5px;
+            }
+
+            .nav-item {
+                margin: 0;
+                padding: 10px;
+                font-size: 11px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px 14px;
+            }
+
+            .summary {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .card {
+                padding: 14px;
+            }
+
+            .card-value {
+                font-size: 21px;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+
+            .sales-dynamics-panel {
+                padding: 17px;
+            }
+
+            .sales-dynamics-chart {
+                height: 230px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <h2>AI Inventory</h2>
+            <p>Smart Product Management</p>
+        </div>
+
+        <div class="menu-title">Main Menu</div>
+
+        <nav>
+
+            <a href="/dashboard" class="nav-item">
+                <span class="nav-icon">⌂</span>
+                Dashboard
+            </a>
+
+            <a href="/scan" class="nav-item">
+                <span class="nav-icon">⌕</span>
+                Scan Product
+            </a>
+
+            <a href="/products" class="nav-item">
+                <span class="nav-icon">▣</span>
+                Products
+            </a>
+
+            <a href="/ocr" class="nav-item">
+                <span class="nav-icon">▤</span>
+                OCR Detection
+            </a>
+
+            <a href="/expiry-detection" class="nav-item">
+                <span class="nav-icon">◷</span>
+                Expiry Detection
+            </a>
+
+            <a href="/ai-analysis" class="nav-item">
+                <span class="nav-icon">✦</span>
+                AI Analysis
+            </a>
+
+            <a href="/reports" class="nav-item active">
+                <span class="nav-icon">▥</span>
+                Reports
+            </a>
+
+            <a href="/alerts" class="nav-item">
+                <span class="nav-icon">!</span>
+                Alerts
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <!-- HEADER -->
+
+        <header class="header">
+
+            <div>
+                <h1>Inventory Reports</h1>
+                <p>Inventory performance and product status overview</p>
+            </div>
+
+            <div class="date-box">
+                {{ current_date | default('') }}
+            </div>
+
+        </header>
+
+
+        <!-- SUMMARY CARDS -->
+
+        <section class="summary">
+
+            <div class="card">
+                <div class="card-title">Total Products</div>
+                <div class="card-value teal">
+                    {{ total_products | default(0) }}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Safe Products</div>
+                <div class="card-value green">
+                    {{ safe_products | default(0) }}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Expiring Soon</div>
+                <div class="card-value yellow">
+                    {{ expiring_products | default(0) }}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Expired</div>
+                <div class="card-value red">
+                    {{ expired_products | default(0) }}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Total Stock</div>
+                <div class="card-value teal">
+                    {{ total_stock | default(0) }}
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- SALES DYNAMICS -->
+
+        <section class="sales-dynamics-panel">
+
+            <div class="sales-dynamics-header">
+
+                <div>
+                    <h2>Sales Dynamics</h2>
+                    <p>Monthly sales performance and growth trend</p>
+                </div>
+
+                <select class="sales-period" id="salesPeriod">
+
+                    <option value="6">Last 6 Months</option>
+                    <option value="12">Last 12 Months</option>
+
+                </select>
+
+            </div>
+
+            <div class="sales-dynamics-chart">
+
+                <canvas id="salesDynamicsChart"></canvas>
+
+            </div>
+
+            <div class="sales-legend">
+
+                <span class="sales-legend-line"></span>
+                <span>Monthly Sales</span>
+
+                <span class="sales-legend-trend"></span>
+                <span>Sales Trend</span>
+
+            </div>
+
+            <div class="sales-error" id="salesError">
+                Unable to load sales data. Please check your sales records.
+            </div>
+
+        </section>
+
+
+        <!-- PRODUCT INVENTORY REPORT -->
+
+        <section class="panel">
+
+            <h2>Product Inventory Report</h2>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Price</th>
+                            <th>MFD</th>
+                            <th>EXP</th>
+                            <th>Supplier</th>
+                            <th>Net Weight</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for product in products %}
+
+                        <tr>
+
+                            <td>{{ product.id }}</td>
+
+                            <td>
+                                <strong>{{ product.product_name }}</strong>
+                            </td>
+
+                            <td>{{ product.quantity }}</td>
+
+                            <td>₹{{ product.price }}</td>
+
+                            <td>{{ product.manufacturing_date }}</td>
+
+                            <td>{{ product.expiry_date }}</td>
+
+                            <td>{{ product.supplier }}</td>
+
+                            <td>{{ product.net_weight }}</td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="8" style="text-align: center; padding: 25px;">
+                                No products available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- SALES DYNAMICS CHART -->
+
+    <script>
+
+        const salesCanvas = document.getElementById('salesDynamicsChart');
+        const periodSelect = document.getElementById('salesPeriod');
+        const salesError = document.getElementById('salesError');
+
+        if (salesCanvas && typeof Chart !== 'undefined') {
+
+            let monthlyLabels = [];
+            let monthlyValues = [];
+            let salesDynamicsChart = null;
+
+
+            // Calculate moving average from actual sales values
+
+            function calculateTrend(values) {
+
+                return values.map((value, index) => {
+
+                    const start = Math.max(0, index - 2);
+
+                    const recentValues = values.slice(
+                        start,
+                        index + 1
+                    );
+
+                    const total = recentValues.reduce(
+                        (sum, item) => sum + item,
+                        0
+                    );
+
+                    return Number(
+                        (total / recentValues.length).toFixed(2)
+                    );
+
+                });
+
+            }
+
+
+            // Display sales chart
+
+            function updateSalesChart(period) {
+
+                let labels;
+                let values;
+
+                if (period === 6) {
+
+                    labels = monthlyLabels.slice(-6);
+                    values = monthlyValues.slice(-6);
+
+                } else {
+
+                    labels = monthlyLabels;
+                    values = monthlyValues;
+
+                }
+
+                const trendValues = calculateTrend(values);
+
+                if (salesDynamicsChart) {
+                    salesDynamicsChart.destroy();
+                }
+
+                const ctx = salesCanvas.getContext('2d');
+
+                const gradient = ctx.createLinearGradient(
+                    0, 0, 0, 300
+                );
+
+                gradient.addColorStop(
+                    0,
+                    'rgba(112, 138, 124, 0.45)'
+                );
+
+                gradient.addColorStop(
+                    1,
+                    'rgba(112, 138, 124, 0.02)'
+                );
+
+
+                salesDynamicsChart = new Chart(ctx, {
+
+                    type: 'line',
+
+                    data: {
+
+                        labels: labels,
+
+                        datasets: [
+
+                            {
+                                label: 'Monthly Sales',
+
+                                data: values,
+
+                                borderColor: '#708A7C',
+                                backgroundColor: gradient,
+
+                                borderWidth: 2.5,
+                                fill: true,
+                                tension: 0.4,
+
+                                pointRadius: 4,
+                                pointHoverRadius: 6,
+
+                                pointBackgroundColor: '#708A7C',
+                                pointBorderColor: '#FFFFFF',
+                                pointBorderWidth: 2
+                            },
+
+                            {
+                                label: 'Sales Trend',
+
+                                data: trendValues,
+
+                                borderColor: '#B8C7BB',
+                                backgroundColor: 'transparent',
+
+                                borderWidth: 2,
+                                borderDash: [5, 4],
+
+                                fill: false,
+                                tension: 0.4,
+
+                                pointRadius: 0,
+                                pointHoverRadius: 4
+                            }
+
+                        ]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+                        maintainAspectRatio: false,
+
+                        interaction: {
+                            intersect: false,
+                            mode: 'index'
+                        },
+
+                        plugins: {
+
+                            legend: {
+                                display: false
+                            },
+
+                            tooltip: {
+
+                                backgroundColor: '#303C36',
+                                titleColor: '#FFFFFF',
+                                bodyColor: '#FFFFFF',
+
+                                padding: 12,
+                                cornerRadius: 9
+
+                            }
+
+                        },
+
+                        scales: {
+
+                            x: {
+
+                                grid: {
+                                    display: false
+                                },
+
+                                ticks: {
+                                    color: '#89918A'
+                                },
+
+                                border: {
+                                    display: false
+                                }
+
+                            },
+
+                            y: {
+
+                                beginAtZero: true,
+
+                                ticks: {
+                                    precision: 0,
+                                    color: '#89918A'
+                                },
+
+                                grid: {
+                                    color: '#ECEEE9'
+                                },
+
+                                border: {
+                                    display: false
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                });
+
+            }
+
+
+            // Fetch monthly sales data from Flask
+
+            fetch('/monthly_sales_data')
+
+                .then(response => {
+
+                    if (!response.ok) {
+                        throw new Error('Unable to load sales data');
+                    }
+
+                    return response.json();
+
+                })
+
+                .then(data => {
+
+                    monthlyLabels = data.labels || data.months || [];
+
+                    monthlyValues = (
+                        data.values || data.sales || []
+                    ).map(value => Number(value) || 0);
+
+                    if (
+                        monthlyLabels.length === 0 ||
+                        monthlyValues.length === 0 ||
+                        monthlyLabels.length !== monthlyValues.length
+                    ) {
+
+                        throw new Error('No monthly sales data available');
+
+                    }
+
+                    salesError.style.display = 'none';
+
+                    updateSalesChart(
+                        Number(periodSelect.value)
+                    );
+
+                })
+
+                .catch(error => {
+
+                    console.error(
+                        'Sales Dynamics Error:',
+                        error
+                    );
+
+                    salesError.style.display = 'block';
+
+                });
+
+
+            // Change chart period
+
+            periodSelect.addEventListener('change', function() {
+
+                if (monthlyLabels.length > 0) {
+
+                    updateSalesChart(
+                        Number(this.value)
+                    );
+
+                }
+
+            });
+
+        }
+
+    </script>
+
+</body>
+</html>

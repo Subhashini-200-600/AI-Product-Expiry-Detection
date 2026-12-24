@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>OCR Detection | AI Expiry System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+
+        .ocr-page {
+            width: 92%;
+            max-width: 1100px;
+            margin: auto;
+            padding: 35px 0;
+        }
+
+        .ocr-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .small-title {
+            color: #07565A;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .ocr-header h1 {
+            margin: 6px 0;
+            font-size: 30px;
+            color: #19383A;
+        }
+
+        .subtitle {
+            color: #718080;
+            font-size: 14px;
+        }
+
+        .back-button {
+            text-decoration: none;
+            background: #07565A;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 10px;
+        }
+
+        .ocr-card {
+            background: #FFFDF9;
+            border: 1px solid #E5D9CB;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(70,50,30,.08);
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            background: #DCEFED;
+            color: #07565A;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+        }
+
+        .card-title h2 {
+            font-size: 20px;
+            color: #19383A;
+        }
+
+        .card-title p {
+            color: #718080;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .ocr-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .option-box {
+            border: 1px solid #E5D9CB;
+            background: #F8F3EB;
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .option-icon {
+            font-size: 35px;
+            margin-bottom: 10px;
+        }
+
+        .option-box h3 {
+            color: #19383A;
+            margin-bottom: 6px;
+        }
+
+        .option-box p {
+            color: #718080;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        video {
+            width: 100%;
+            max-width: 420px;
+            border-radius: 12px;
+            background: #19383A;
+            display: none;
+            margin: 15px auto;
+        }
+
+        canvas {
+            display: none;
+        }
+
+        .button-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button,
+        .file-label {
+            border: none;
+            border-radius: 9px;
+            padding: 11px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .primary-btn {
+            background: #07565A;
+            color: white;
+        }
+
+        .primary-btn:hover {
+            background: #06494C;
+        }
+
+        .secondary-btn {
+            background: #DCEFED;
+            color: #07565A;
+        }
+
+        .secondary-btn:hover {
+            background: #C9E5E2;
+        }
+
+        .danger-btn {
+            background: #F5DAD7;
+            color: #A7433D;
+        }
+
+        .file-label {
+            display: inline-block;
+            background: #07565A;
+            color: white;
+        }
+
+        .file-label:hover {
+            background: #06494C;
+        }
+
+        #fileName {
+            margin-top: 12px;
+            font-size: 12px;
+            color: #718080;
+        }
+
+        #status {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 13px;
+            color: #07565A;
+            font-weight: 600;
+        }
+
+        #preview {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 12px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .detect-section {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        @media(max-width: 750px) {
+
+            .ocr-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .ocr-options {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="ocr-page">
+
+    <!-- HEADER -->
+
+    <div class="ocr-header">
+
+        <div>
+
+            <div class="small-title">
+                AI EXPIRY SYSTEM
+            </div>
+
+            <h1>
+                OCR Detection
+            </h1>
+
+            <p class="subtitle">
+                Detect manufacturing and expiry dates from product labels
+            </p>
+
+        </div>
+
+        <a href="/dashboard" class="back-button">
+            ← Dashboard
+        </a>
+
+    </div>
+
+
+    <!-- MAIN CARD -->
+
+    <div class="ocr-card">
+
+        <div class="card-title">
+
+            <div class="card-icon">
+                🔍
+            </div>
+
+            <div>
+
+                <h2>
+                    Product Label Detection
+                </h2>
+
+                <p>
+                    Capture or upload a product label to detect important details.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="ocr-options">
+
+
+            <!-- CAMERA -->
+
+            <div class="option-box">
+
+                <div class="option-icon">
+                    📷
+                </div>
+
+                <h3>
+                    Use Camera
+                </h3>
+
+                <p>
+                    Open your camera and capture the product label.
+                </p>
+
+                <div class="button-row">
+
+                    <button
+                        type="button"
+                        class="primary-btn"
+                        onclick="startCamera()">
+                        Open Camera
+                    </button>
+
+                    <button
+                        type="button"
+                        class="secondary-btn"
+                        onclick="captureImage()">
+                        Capture
+                    </button>
+
+                    <button
+                        type="button"
+                        class="danger-btn"
+                        onclick="stopCamera()">
+                        Stop
+                    </button>
+
+                </div>
+
+
+                <video id="camera"
+                       autoplay
+                       playsinline>
+                </video>
+
+                <canvas id="canvas"></canvas>
+
+            </div>
+
+
+            <!-- UPLOAD -->
+
+            <div class="option-box">
+
+                <div class="option-icon">
+                    📁
+                </div>
+
+                <h3>
+                    Upload Image
+                </h3>
+
+                <p>
+                    Choose a product label image from your computer.
+                </p>
+
+                <form
+                    id="uploadForm"
+                    action="/ocr"
+                    method="POST"
+                    enctype="multipart/form-data">
+
+                    <label
+                        for="image"
+                        class="file-label">
+                        Choose File
+                    </label>
+
+                    <input
+                        type="file"
+                        id="image"
+                        name="image"
+                        accept="image/*"
+                        hidden
+                        required>
+
+                    <div id="fileName">
+                        No file selected
+                    </div>
+
+                    <img
+                        id="preview"
+                        alt="Image Preview">
+
+                    <div class="detect-section">
+
+                        <button
+                            type="submit"
+                            class="primary-btn">
+                            🔍 Detect Details
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+
+        <div id="status"></div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+let stream = null;
+
+
+/* =========================
+   OPEN CAMERA
+========================= */
+
+async function startCamera() {
+
+    const video = document.getElementById("camera");
+    const status = document.getElementById("status");
+
+    try {
+
+        stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: "environment"
+            },
+            audio: false
+        });
+
+        video.srcObject = stream;
+
+        video.style.display = "block";
+
+        status.textContent =
+            "Camera opened. Position the product label clearly and click Capture.";
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        status.textContent =
+            "Camera access failed. Please allow camera permission.";
+
+    }
+
+}
+
+
+/* =========================
+   CAPTURE IMAGE
+========================= */
+
+function captureImage() {
+
+    const video = document.getElementById("camera");
+    const canvas = document.getElementById("canvas");
+    const status = document.getElementById("status");
+
+    if (!stream) {
+
+        status.textContent =
+            "First click Open Camera.";
+
+        return;
+
+    }
+
+
+    if (video.videoWidth === 0 || video.videoHeight === 0) {
+
+        status.textContent =
+            "Camera is not ready. Please wait for the camera.";
+
+        return;
+
+    }
+
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+
+    const context = canvas.getContext("2d");
+
+    context.drawImage(
+        video,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+
+    canvas.toBlob(function(blob) {
+
+        if (!blob) {
+
+            status.textContent =
+                "Unable to capture image.";
+
+            return;
+
+        }
+
+
+        const file = new File(
+            [blob],
+            "captured_label.jpg",
+            {
+                type: "image/jpeg"
+            }
+        );
+
+
+        const dataTransfer = new DataTransfer();
+
+        dataTransfer.items.add(file);
+
+        document.getElementById("image").files =
+            dataTransfer.files;
+
+
+        document.getElementById("fileName").textContent =
+            "Captured image ready for detection";
+
+
+        document.getElementById("preview").src =
+            URL.createObjectURL(blob);
+
+        document.getElementById("preview").style.display =
+            "block";
+
+
+        status.textContent =
+            "Image captured successfully. Click Detect Details.";
+
+        stopCamera();
+
+    }, "image/jpeg", 0.95);
+
+}
+
+
+/* =========================
+   STOP CAMERA
+========================= */
+
+function stopCamera() {
+
+    const video = document.getElementById("camera");
+
+    if (stream) {
+
+        stream.getTracks().forEach(
+            track => track.stop()
+        );
+
+        stream = null;
+
+    }
+
+    video.srcObject = null;
+
+    video.style.display = "none";
+
+}
+
+
+/* =========================
+   FILE SELECT
+========================= */
+
+document.getElementById("image").addEventListener(
+    "change",
+    function() {
+
+        const file = this.files[0];
+
+        if (!file) {
+
+            document.getElementById("fileName").textContent =
+                "No file selected";
+
+            return;
+
+        }
+
+
+        document.getElementById("fileName").textContent =
+            file.name;
+
+
+        const preview =
+            document.getElementById("preview");
+
+        preview.src =
+            URL.createObjectURL(file);
+
+        preview.style.display =
+            "block";
+
+    }
+);
+
+
+/* =========================
+   STOP CAMERA WHEN LEAVING
+========================= */
+
+window.addEventListener(
+    "beforeunload",
+    function() {
+        stopCamera();
+    }
+);
+
+</script>
+
+</body>
+
+</html>

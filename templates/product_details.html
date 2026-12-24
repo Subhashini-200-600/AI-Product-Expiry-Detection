@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Product Details | AI Expiry System</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #F5EDE2;
+            color: #19383A;
+            min-height: 100vh;
+        }
+
+        .page {
+            width: 92%;
+            max-width: 1100px;
+            margin: auto;
+            padding: 35px 0;
+        }
+
+        /* ================= HEADER ================= */
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .small-title {
+            color: #07565A;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        h1 {
+            font-size: 30px;
+            margin: 6px 0;
+        }
+
+        .subtitle {
+            color: #718080;
+            font-size: 14px;
+        }
+
+        .back-button {
+            text-decoration: none;
+            background: #07565A;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 10px;
+            transition: 0.2s;
+        }
+
+        .back-button:hover {
+            background: #053F42;
+        }
+
+        /* ================= PRODUCT CARD ================= */
+
+        .product-card {
+            background: #FFFDF9;
+            border: 1px solid #E5D9CB;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 8px 25px rgba(70,50,30,.08);
+            margin-bottom: 22px;
+        }
+
+        .product-header {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding-bottom: 22px;
+            border-bottom: 1px solid #E8DED1;
+            margin-bottom: 22px;
+        }
+
+        .product-icon {
+            width: 65px;
+            height: 65px;
+            border-radius: 17px;
+            background: #DCEFED;
+            color: #07565A;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            flex-shrink: 0;
+        }
+
+        .product-header h2 {
+            font-size: 23px;
+        }
+
+        .product-header p {
+            color: #718080;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        /* ================= DETAILS ================= */
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .detail-box {
+            background: #F8F3EB;
+            border: 1px solid #E8DED1;
+            border-radius: 12px;
+            padding: 16px;
+            min-height: 80px;
+        }
+
+        .detail-box.full {
+            grid-column: 1 / -1;
+        }
+
+        .detail-label {
+            color: #718080;
+            font-size: 11px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            font-size: 14px;
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        /* ================= AI ANALYSIS ================= */
+
+        .analysis-card {
+            background: #FFFDF9;
+            border: 1px solid #E5D9CB;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 8px 25px rgba(70,50,30,.08);
+        }
+
+        .analysis-header {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 22px;
+        }
+
+        .ai-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
+            background: #DCEFED;
+            color: #07565A;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            flex-shrink: 0;
+        }
+
+        .analysis-header h2 {
+            font-size: 19px;
+        }
+
+        .analysis-header p {
+            color: #718080;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .analysis-box {
+            background: #F8F3EB;
+            border: 1px solid #E8DED1;
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .analysis-label {
+            color: #718080;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        /* ================= STATUS ================= */
+
+        .status {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            background: #DCEFED;
+            color: #07565A;
+        }
+
+        .status.safe {
+            background: #DCEFED;
+            color: #07565A;
+        }
+
+        .status.warning {
+            background: #F8E5C9;
+            color: #A45F15;
+        }
+
+        .status.expired {
+            background: #F5DAD7;
+            color: #A7433D;
+        }
+
+        .days {
+            font-size: 28px;
+            font-weight: bold;
+            color: #07565A;
+        }
+
+        .days-label {
+            color: #718080;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        /* ================= NOT FOUND ================= */
+
+        .not-found {
+            background: #FFFDF9;
+            border: 1px solid #E5D9CB;
+            border-radius: 20px;
+            padding: 60px 30px;
+            text-align: center;
+        }
+
+        .not-found-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .not-found h2 {
+            margin-bottom: 8px;
+        }
+
+        .not-found p {
+            color: #718080;
+        }
+
+        /* ================= FOOTER ================= */
+
+        footer {
+            display: flex;
+            justify-content: space-between;
+            color: #718080;
+            font-size: 11px;
+            padding: 25px 0 10px;
+            gap: 15px;
+        }
+
+        /* ================= MOBILE ================= */
+
+        @media (max-width: 750px) {
+
+            .page {
+                width: 94%;
+                padding: 25px 0;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+
+            footer {
+                flex-direction: column;
+            }
+
+        }
+
+        @media (max-width: 500px) {
+
+            .product-card,
+            .analysis-card {
+                padding: 20px;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-box.full {
+                grid-column: auto;
+            }
+
+            .product-header h2 {
+                font-size: 20px;
+            }
+
+            .product-icon {
+                width: 55px;
+                height: 55px;
+                font-size: 25px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="page">
+
+    <!-- ================= HEADER ================= -->
+
+    <header class="header">
+
+        <div>
+
+            <p class="small-title">
+                AI EXPIRY SYSTEM
+            </p>
+
+            <h1>
+                Product Details
+            </h1>
+
+            <p class="subtitle">
+                Product information and expiry analysis
+            </p>
+
+        </div>
+
+        <a href="/dashboard" class="back-button">
+            ← Dashboard
+        </a>
+
+    </header>
+
+
+    {% if product %}
+
+    <!-- ================= PRODUCT DETAILS ================= -->
+
+    <section class="product-card">
+
+        <div class="product-header">
+
+            <div class="product-icon">
+                📦
+            </div>
+
+            <div>
+
+                <h2>
+                    {{ product[1] or "Unknown Product" }}
+                </h2>
+
+                <p>
+                    Product ID: {{ product[0] }}
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="details-grid">
+
+
+            <!-- QUANTITY -->
+
+            <div class="detail-box">
+
+                <div class="detail-label">
+                    Quantity
+                </div>
+
+                <div class="detail-value">
+                    {{ product[3] or 0 }} Units
+                </div>
+
+            </div>
+
+
+            <!-- PRICE -->
+
+            <div class="detail-box">
+
+                <div class="detail-label">
+                    Price
+                </div>
+
+                <div class="detail-value">
+                    ₹ {{ product[4] or "0.00" }}
+                </div>
+
+            </div>
+
+
+            <!-- EXPIRY DATE -->
+
+            <div class="detail-box">
+
+                <div class="detail-label">
+                    Expiry Date
+                </div>
+
+                <div class="detail-value">
+                    {{ product[5] or "Not Available" }}
+                </div>
+
+            </div>
+
+
+            <!-- SUPPLIER -->
+
+            <div class="detail-box">
+
+                <div class="detail-label">
+                    Supplier
+                </div>
+
+                <div class="detail-value">
+                    {{ product[6] or "Not Available" }}
+                </div>
+
+            </div>
+
+
+            <!-- MANUFACTURING DATE -->
+
+            <div class="detail-box">
+
+                <div class="detail-label">
+                    Manufacturing Date
+                </div>
+
+                <div class="detail-value">
+                    {{ product[7] or "Not Available" }}
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= AI EXPIRY ANALYSIS ================= -->
+
+    <section class="analysis-card">
+
+        <div class="analysis-header">
+
+            <div class="ai-icon">
+                🤖
+            </div>
+
+            <div>
+
+                <h2>
+                    AI Expiry Analysis
+                </h2>
+
+                <p>
+                    Intelligent analysis of product expiry status
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="analysis-grid">
+
+
+            <!-- EXPIRY STATUS -->
+
+            <div class="analysis-box">
+
+                <div class="analysis-label">
+                    Expiry Status
+                </div>
+
+                {% if status == "Expired" %}
+
+                    <span class="status expired">
+                        🔴 {{ status }}
+                    </span>
+
+                {% elif status == "Expiring Soon" %}
+
+                    <span class="status warning">
+                        🟠 {{ status }}
+                    </span>
+
+                {% else %}
+
+                    <span class="status safe">
+                        🟢 {{ status }}
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- DAYS REMAINING -->
+
+            <div class="analysis-box">
+
+                <div class="analysis-label">
+                    Days Remaining
+                </div>
+
+                <div class="days">
+                    {{ days_left }}
+                </div>
+
+                <div class="days-label">
+                    {% if days_left < 0 %}
+
+                        Days since expiry
+
+                    {% elif days_left == 0 %}
+
+                        Expires today
+
+                    {% elif days_left == 1 %}
+
+                        Day remaining
+
+                    {% else %}
+
+                        Days remaining until expiry
+
+                    {% endif %}
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+    {% else %}
+
+
+    <!-- ================= PRODUCT NOT FOUND ================= -->
+
+    <section class="not-found">
+
+        <div class="not-found-icon">
+            🔍
+        </div>
+
+        <h2>
+            Product Not Found
+        </h2>
+
+        <p>
+            The scanned QR code does not match any product in the database.
+        </p>
+
+    </section>
+
+
+    {% endif %}
+
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer>
+
+        <span>
+            AI-Powered QR Code Based Product Expiry Date Detection System
+        </span>
+
+        <span>
+            © 2026
+        </span>
+
+    </footer>
+
+</div>
+
+</body>
+
+</html>

@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Scan Product | AI Inventory System</title>
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background: #f5ede1;
+            color: #183f40;
+        }
+
+        /* ================= SIDEBAR ================= */
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 245px;
+            height: 100vh;
+            background: #086367;
+            padding: 24px 14px;
+            color: white;
+        }
+
+        .brand {
+            padding: 8px 14px 28px;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+            margin-bottom: 20px;
+        }
+
+        .brand-title {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: .3px;
+        }
+
+        .brand-subtitle {
+            font-size: 11px;
+            opacity: .65;
+            margin-top: 5px;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            opacity: .55;
+            padding: 0 14px;
+            margin: 20px 0 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            height: 44px;
+            padding: 0 14px;
+            margin: 4px 0;
+            border-radius: 9px;
+            color: rgba(255,255,255,.82);
+            text-decoration: none;
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,.08);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: #f7f0e6;
+            color: #086367;
+            font-weight: 600;
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 15px;
+        }
+
+        /* ================= MAIN ================= */
+
+        .main {
+            margin-left: 245px;
+            min-height: 100vh;
+            padding: 30px 38px;
+        }
+
+        /* ================= TOP BAR ================= */
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .page-title h1 {
+            font-size: 25px;
+            font-weight: 700;
+            color: #183f40;
+        }
+
+        .page-title p {
+            margin-top: 6px;
+            font-size: 13px;
+            color: #718080;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #fffaf4;
+            border: 1px solid #eadfd1;
+            padding: 8px 13px;
+            border-radius: 10px;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #086367;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .admin-text strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .admin-text span {
+            font-size: 10px;
+            color: #7c8989;
+        }
+
+        /* ================= MAIN CARD ================= */
+
+        .scanner-card {
+            background: #fffaf4;
+            border: 1px solid #eadfd1;
+            border-radius: 16px;
+            padding: 26px;
+            box-shadow: 0 5px 20px rgba(40, 55, 50, .05);
+        }
+
+        .scanner-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 22px;
+        }
+
+        .scanner-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .title-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: #e7f1ed;
+            color: #086367;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+        }
+
+        .scanner-title h2 {
+            font-size: 17px;
+        }
+
+        .scanner-title p {
+            font-size: 12px;
+            color: #7a8585;
+            margin-top: 4px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 11px;
+            color: #647272;
+            background: #f7f0e6;
+            padding: 7px 11px;
+            border-radius: 20px;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            background: #4f8b72;
+            border-radius: 50%;
+        }
+
+        /* ================= TWO COLUMNS ================= */
+
+        .scan-layout {
+            display: grid;
+            grid-template-columns: 1.15fr .85fr;
+            gap: 22px;
+        }
+
+        .camera-section,
+        .upload-section {
+            border: 1px solid #eadfd1;
+            border-radius: 13px;
+            padding: 20px;
+            background: #fffdf9;
+        }
+
+        .section-heading {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .section-description {
+            color: #7c8888;
+            font-size: 12px;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        /* ================= CAMERA ================= */
+
+        #reader {
+            width: 100%;
+            max-width: 520px;
+            margin: auto;
+            overflow: hidden;
+            border-radius: 12px;
+        }
+
+        #reader video {
+            border-radius: 12px;
+        }
+
+        #reader__dashboard {
+            padding: 10px !important;
+        }
+
+        #reader__dashboard_section_swaplink {
+            color: #086367 !important;
+            font-size: 12px;
+        }
+
+        .camera-status {
+            margin-top: 14px;
+            padding: 11px 13px;
+            background: #f7f0e6;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 12px;
+            color: #697777;
+        }
+
+        /* ================= UPLOAD ================= */
+
+        .upload-area {
+            border: 1px dashed #b9c8c5;
+            border-radius: 12px;
+            min-height: 245px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            padding: 25px;
+            transition: .2s;
+        }
+
+        .upload-area:hover {
+            border-color: #086367;
+            background: #faf6ef;
+        }
+
+        .upload-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #e7f1ed;
+            color: #086367;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+            margin-bottom: 13px;
+        }
+
+        .upload-area h3 {
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .upload-area p {
+            color: #7b8787;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        #qrImage {
+            display: none;
+        }
+
+        /* ================= PREVIEW ================= */
+
+        .preview {
+            display: none;
+            margin-top: 14px;
+            text-align: center;
+        }
+
+        .preview img {
+            max-width: 100%;
+            max-height: 190px;
+            border-radius: 9px;
+            border: 1px solid #ddd4c8;
+        }
+
+        /* ================= BUTTON ================= */
+
+        .detect-btn {
+            width: 100%;
+            margin-top: 14px;
+            height: 42px;
+            border: none;
+            border-radius: 8px;
+            background: #086367;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .detect-btn:hover {
+            background: #075457;
+        }
+
+        .detect-btn:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        /* ================= RESULT ================= */
+
+        .result {
+            margin-top: 12px;
+            min-height: 42px;
+            padding: 11px;
+            border-radius: 8px;
+            background: #f7f0e6;
+            text-align: center;
+            font-size: 11px;
+            color: #657373;
+            line-height: 1.5;
+        }
+
+        /* ================= INFO SECTION ================= */
+
+        .info-card {
+            margin-top: 20px;
+            background: #fffaf4;
+            border: 1px solid #eadfd1;
+            border-radius: 16px;
+            padding: 23px 26px;
+        }
+
+        .info-header h2 {
+            font-size: 16px;
+        }
+
+        .info-header p {
+            margin-top: 5px;
+            color: #7a8585;
+            font-size: 12px;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .step {
+            padding: 16px;
+            background: #f8f2e9;
+            border-radius: 10px;
+        }
+
+        .step-number {
+            width: 27px;
+            height: 27px;
+            background: #086367;
+            color: white;
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 11px;
+        }
+
+        .step h3 {
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .step p {
+            font-size: 10px;
+            color: #778383;
+            line-height: 1.5;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media(max-width: 1050px) {
+
+            .scan-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .steps {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+        @media(max-width: 700px) {
+
+            .sidebar {
+                width: 68px;
+                padding: 15px 8px;
+            }
+
+            .brand-title {
+                font-size: 0;
+            }
+
+            .brand-title::after {
+                content: "AI";
+                font-size: 20px;
+            }
+
+            .brand-subtitle,
+            .nav-label,
+            .nav-text {
+                display: none;
+            }
+
+            .nav-item {
+                justify-content: center;
+            }
+
+            .main {
+                margin-left: 68px;
+                padding: 20px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .admin-profile {
+                display: none;
+            }
+
+            .steps {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-title">
+            AI INVENTORY
+        </div>
+
+        <div class="brand-subtitle">
+            Expiry Management System
+        </div>
+    </div>
+
+
+    <div class="nav-label">
+        Overview
+    </div>
+
+    <a href="/dashboard" class="nav-item">
+        <span class="nav-icon">▦</span>
+        <span class="nav-text">Dashboard</span>
+    </a>
+
+    <a href="/products" class="nav-item">
+        <span class="nav-icon">□</span>
+        <span class="nav-text">Products</span>
+    </a>
+
+    <a href="/scan" class="nav-item active">
+        <span class="nav-icon">⌕</span>
+        <span class="nav-text">Scan Product</span>
+    </a>
+
+
+    <div class="nav-label">
+        Intelligence
+    </div>
+
+    <a href="/ocr" class="nav-item">
+        <span class="nav-icon">◫</span>
+        <span class="nav-text">OCR Detection</span>
+    </a>
+
+    <a href="/expiry-detection" class="nav-item">
+        <span class="nav-icon">◷</span>
+        <span class="nav-text">Expiry Detection</span>
+    </a>
+
+    <a href="/ai-analysis" class="nav-item">
+        <span class="nav-icon">✦</span>
+        <span class="nav-text">AI Analysis</span>
+    </a>
+
+
+    <div class="nav-label">
+        Management
+    </div>
+
+    <a href="/sales" class="nav-item">
+        <span class="nav-icon">◈</span>
+        <span class="nav-text">Sales</span>
+    </a>
+
+    <a href="/suppliers" class="nav-item">
+        <span class="nav-icon">♧</span>
+        <span class="nav-text">Suppliers</span>
+    </a>
+
+    <a href="/alerts" class="nav-item">
+        <span class="nav-icon">!</span>
+        <span class="nav-text">Alerts</span>
+    </a>
+
+    <a href="/reports" class="nav-item">
+        <span class="nav-icon">◩</span>
+        <span class="nav-text">Reports</span>
+    </a>
+
+</aside>
+
+
+<!-- ================= MAIN ================= -->
+
+<main class="main">
+
+    <!-- TOP BAR -->
+
+    <div class="topbar">
+
+        <div class="page-title">
+
+            <h1>Scan Product</h1>
+
+            <p>
+                Identify registered products using QR code scanning.
+            </p>
+
+        </div>
+
+
+        <div class="admin-profile">
+
+            <div class="avatar">
+                A
+            </div>
+
+            <div class="admin-text">
+                <strong>Admin</strong>
+                <span>Inventory Manager</span>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= SCANNER CARD ================= -->
+
+    <section class="scanner-card">
+
+        <div class="scanner-header">
+
+            <div class="scanner-title">
+
+                <div class="title-icon">
+                    ⌕
+                </div>
+
+                <div>
+                    <h2>QR Code Scanner</h2>
+
+                    <p>
+                        Scan with camera or upload an existing QR image
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="status">
+
+                <span class="status-dot"></span>
+
+                Scanner Ready
+
+            </div>
+
+        </div>
+
+
+        <!-- TWO COLUMN -->
+
+        <div class="scan-layout">
+
+
+            <!-- CAMERA -->
+
+            <div class="camera-section">
+
+                <div class="section-heading">
+                    Camera Scanner
+                </div>
+
+                <div class="section-description">
+                    Position the QR code inside the scanning area.
+                    The system will automatically identify the product.
+                </div>
+
+
+                <div id="reader"></div>
+
+
+                <div
+                    id="cameraResult"
+                    class="camera-status"
+                >
+                    Waiting for QR code...
+                </div>
+
+            </div>
+
+
+            <!-- UPLOAD -->
+
+            <div class="upload-section">
+
+                <div class="section-heading">
+                    Upload QR Image
+                </div>
+
+                <div class="section-description">
+                    Upload a QR code image from your device for
+                    automatic detection.
+                </div>
+
+
+                <label
+                    for="qrImage"
+                    class="upload-area"
+                >
+
+                    <div class="upload-icon">
+                        ↑
+                    </div>
+
+                    <h3>
+                        Choose QR Image
+                    </h3>
+
+                    <p>
+                        Click here to browse your files<br>
+                        PNG, JPG or JPEG
+                    </p>
+
+                </label>
+
+
+                <input
+                    type="file"
+                    id="qrImage"
+                    accept="image/*"
+                >
+
+
+                <div
+                    id="preview"
+                    class="preview"
+                >
+
+                    <img
+                        id="previewImage"
+                        alt="QR Preview"
+                    >
+
+                </div>
+
+
+                <button
+                    id="detectButton"
+                    class="detect-btn"
+                    onclick="detectQRFromImage()"
+                    disabled
+                >
+                    Detect QR Code
+                </button>
+
+
+                <div
+                    id="result"
+                    class="result"
+                >
+                    Select an image to begin detection.
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+</main>
+
+
+<!-- ================= JAVASCRIPT ================= -->
+
+<script>
+
+    let scanner = null;
+
+
+    const imageInput =
+        document.getElementById("qrImage");
+
+    const detectButton =
+        document.getElementById("detectButton");
+
+    const preview =
+        document.getElementById("preview");
+
+    const previewImage =
+        document.getElementById("previewImage");
+
+    const result =
+        document.getElementById("result");
+
+
+    /* ================= IMAGE PREVIEW ================= */
+
+    imageInput.addEventListener(
+        "change",
+        function () {
+
+            const file =
+                this.files[0];
+
+            if (!file) {
+
+                detectButton.disabled = true;
+
+                preview.style.display = "none";
+
+                return;
+            }
+
+
+            if (!file.type.startsWith("image/")) {
+
+                result.innerHTML =
+                    "Please select a valid image.";
+
+                detectButton.disabled = true;
+
+                return;
+            }
+
+
+            const reader =
+                new FileReader();
+
+
+            reader.onload =
+                function (event) {
+
+                    previewImage.src =
+                        event.target.result;
+
+                    preview.style.display =
+                        "block";
+
+                };
+
+
+            reader.readAsDataURL(file);
+
+
+            detectButton.disabled = false;
+
+            result.innerHTML =
+                "Image selected. Ready for detection.";
+
+        }
+    );
+
+
+    /* ================= BACKEND QR DETECTION ================= */
+
+    async function detectQRFromImage() {
+
+        const file =
+            imageInput.files[0];
+
+
+        if (!file) {
+
+            result.innerHTML =
+                "Please select an image first.";
+
+            return;
+        }
+
+
+        detectButton.disabled = true;
+
+        detectButton.innerHTML =
+            "Detecting...";
+
+
+        result.innerHTML =
+            "Processing QR image. Please wait...";
+
+
+        const formData =
+            new FormData();
+
+        formData.append(
+            "image",
+            file
+        );
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "/detect-qr",
+                    {
+                        method: "POST",
+                        body: formData
+                    }
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (data.success) {
+
+                const qrData =
+                    data.qr_data;
+
+
+                result.innerHTML =
+                    "QR code detected successfully.";
+
+
+                const match =
+                    qrData.match(
+                        /\/product\/(\d+)/
+                    );
+
+
+                if (match) {
+
+                    const productId =
+                        match[1];
+
+
+                    setTimeout(
+                        function () {
+
+                            window.location.href =
+                                "/product/" +
+                                productId;
+
+                        },
+                        500
+                    );
+
+                }
+                else {
+
+                    result.innerHTML =
+                        "QR detected. Opening OCR...";
+
+
+                    setTimeout(
+                        function () {
+
+                            window.location.href =
+                                "/ocr";
+
+                        },
+                        700
+                    );
+
+                }
+
+            }
+            else {
+
+                result.innerHTML =
+                    "QR code could not be detected. " +
+                    "Please try another image.";
+
+            }
+
+        }
+        catch (error) {
+
+            console.error(
+                "QR Detection Error:",
+                error
+            );
+
+
+            result.innerHTML =
+                "Unable to process the image. " +
+                "Please try again.";
+
+        }
+
+
+        detectButton.disabled = false;
+
+        detectButton.innerHTML =
+            "Detect QR Code";
+
+    }
+
+
+    /* ================= CAMERA SCANNER ================= */
+
+    function onScanSuccess(decodedText) {
+
+        document.getElementById(
+            "cameraResult"
+        ).innerHTML =
+            "QR detected. Checking product...";
+
+
+        const match =
+            decodedText.match(
+                /\/product\/(\d+)/
+            );
+
+
+        if (match) {
+
+            const productId =
+                match[1];
+
+
+            if (scanner) {
+
+                scanner.clear().catch(
+                    error => console.log(error)
+                );
+
+            }
+
+
+            document.getElementById(
+                "cameraResult"
+            ).innerHTML =
+                "Registered product found. Opening details...";
+
+
+            setTimeout(
+                function () {
+
+                    window.location.href =
+                        "/product/" +
+                        productId;
+
+                },
+                500
+            );
+
+        }
+        else {
+
+            if (scanner) {
+
+                scanner.clear().catch(
+                    error => console.log(error)
+                );
+
+            }
+
+
+            document.getElementById(
+                "cameraResult"
+            ).innerHTML =
+                "QR detected. Opening OCR...";
+
+
+            setTimeout(
+                function () {
+
+                    window.location.href =
+                        "/ocr";
+
+                },
+                700
+            );
+
+        }
+
+    }
+
+
+    /* ================= CAMERA FAILURE ================= */
+
+    function onScanFailure(error) {
+
+        // Continuous scanner failures are ignored.
+        // Scanner keeps searching automatically.
+
+    }
+
+
+    /* ================= START CAMERA ================= */
+
+    function startScanner() {
+
+        scanner =
+            new Html5QrcodeScanner(
+                "reader",
+                {
+                    fps: 15,
+
+                    qrbox: {
+                        width: 260,
+                        height: 260
+                    },
+
+                    rememberLastUsedCamera: true,
+
+                    supportedScanTypes: [
+                        Html5QrcodeScanType.SCAN_TYPE_CAMERA
+                    ]
+                },
+                false
+            );
+
+
+        scanner.render(
+            onScanSuccess,
+            onScanFailure
+        );
+
+    }
+
+
+    startScanner();
+
+</script>
+
+</body>
+</html>
